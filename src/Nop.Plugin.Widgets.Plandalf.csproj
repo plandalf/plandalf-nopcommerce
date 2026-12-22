@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <Version>1.0.0</Version>
+    <AddRazorSupportForMvc>true</AddRazorSupportForMvc>
+    <RazorCompileOnBuild>false</RazorCompileOnBuild>
+    <NopDir Condition="'$(NopDir)'==''">$(MSBuildProjectDirectory)/../.sandbox/4.90.8</NopDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="$(NopDir)/Nop.*.dll" Private="false" />
+  </ItemGroup>
+</Project>

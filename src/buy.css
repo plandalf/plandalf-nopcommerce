@@ -1,0 +1,28 @@
+.plandalf-buy {
+    display: block;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-height: 43px;
+    margin: 16px auto;
+    border: none;
+    padding: 10px 24px;
+    background-color: var(--accent-blue-color, #4ab2f1);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    text-transform: uppercase;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.plandalf-buy:where(:hover, :focus) {
+    background-color: var(--accent-blue-active-color, #248ece);
+}
+
+@media (min-width: 1001px) {
+    :where(.overview) .plandalf-buy {
+        margin-inline: 0;
+    }
+}

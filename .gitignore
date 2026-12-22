@@ -1,0 +1,5 @@
+.sandbox/
+bin/
+obj/
+*.zip
+.DS_Store

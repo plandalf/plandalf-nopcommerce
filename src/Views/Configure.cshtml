@@ -1,0 +1,121 @@
+@inherits Nop.Web.Framework.Mvc.Razor.NopRazorPage<TModel>
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model Nop.Plugin.Widgets.Plandalf.Options
+@{
+    Layout = "_ConfigurePlugin";
+    var item = ViewBag.Draft as Nop.Plugin.Widgets.Plandalf.Element ?? new Nop.Plugin.Widgets.Plandalf.Element();
+    var zones = new Dictionary<string, string> {
+        ["Home"] = "Home page top", ["Product"] = "Product page · Cart and wishlist area",
+        ["Category"] = "Category page", ["Topic"] = "Topic page",
+        ["All"] = "Every page's content top"
+    };
+    var types = new Dictionary<string, string> {
+        ["Buy"] = "Buy button", ["Checkout"] = "Inline Checkout", ["Timer"] = "Deadline timer"
+    };
+}
+@await Component.InvokeAsync(typeof(Nop.Web.Areas.Admin.Components.StoreScopeConfigurationViewComponent))
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+@if (ViewBag.Scope > 0)
+{
+    <form method="post" asp-antiforgery="true">
+        <input type="hidden" name="scope" value="@ViewBag.Scope" />
+        <p>Saving here gives this store its own settings and element list. Resetting discards both local overrides.</p>
+        <button class="btn btn-secondary" name="command" value="inherit">Reset to all stores</button>
+    </form>
+}
+<form method="post" asp-antiforgery="true" class="card card-default">
+    <div class="card-body">
+        <h3>Store settings</h3>
+        <input type="hidden" name="scope" value="@ViewBag.Scope" />
+        <label class="d-block">Plandalf host<input required class="form-control" asp-for="Host" /></label>
+        <span class="text-danger" asp-validation-for="Host"></span>
+        <label class="d-block">Default Checkout mode
+            <select name="mode" class="form-control">
+                <option value="live" selected="@(Model.Mode == "live")">Live</option>
+                <option value="test" selected="@(Model.Mode == "test")">Test</option>
+            </select>
+        </label>
+        <label class="d-block"><input type="checkbox" name="sitewide" value="true" checked="@Model.Sitewide" /> Load on every page</label>
+        <button name="command" value="settings" class="btn btn-primary">Save settings</button>
+    </div>
+</form>
+<style>
+    #pd-add:has(#item_Kind option:checked:not([value="Buy"])) .pd-buy,
+    #pd-add:has(#item_Kind option[value="Timer"]:checked) .pd-checkout,
+    #pd-add:has(#item_Kind option:checked:not([value="Timer"])) .pd-timer,
+    #pd-add:has(#item_Zone option:is([value="Home"], [value="All"]):checked) .pd-target {
+        display: none;
+    }
+</style>
+<div class="card card-default"><div class="card-body">
+    <h3>Elements</h3>
+    @for (var i = 0; i < Model.Elements.Count; i++)
+    {
+        var row = Model.Elements[i];
+        <form method="post" asp-antiforgery="true" class="mb-2">
+            <input type="hidden" name="scope" value="@ViewBag.Scope" />
+            <input type="hidden" name="index" value="@i" />
+            <strong>@types[row.Kind]</strong> @row.Slug · @zones[row.Zone] @row.Target
+            <button name="command" value="remove" class="btn btn-outline-danger">Remove</button>
+        </form>
+    }
+    <form id="pd-add" method="post" asp-antiforgery="true">
+        <input type="hidden" name="scope" value="@ViewBag.Scope" />
+        <label class="d-block">Element
+            <select asp-for="@item.Kind" class="form-control">
+                <option value="Buy">Buy button · Open a Checkout when clicked</option>
+                <option value="Checkout">Inline Checkout · Show the Checkout on the page</option>
+                <option value="Timer">Deadline timer · Show a countdown to a deadline</option>
+            </select>
+        </label>
+        <label class="d-block"><span class="pd-checkout">Checkout slug</span><span class="pd-timer">Deadline timer slug</span><input asp-for="@item.Slug" required class="form-control" /></label>
+        <div class="pd-buy">
+            <label class="d-block">Button text<input asp-for="@item.Label" class="form-control" /></label>
+        </div>
+        <label class="d-block">Placement
+            <select asp-for="@item.Zone" class="form-control">
+                @foreach (var zone in zones)
+                {
+                    <option value="@zone.Key">@zone.Value</option>
+                }
+            </select>
+        </label>
+        <details class="mb-3" open="@(ViewBag.Draft != null)">
+            <summary>More options</summary>
+            <div class="pd-target">
+                <label class="d-block">Product, category or topic ID
+                    <input type="text" inputmode="numeric" asp-for="@item.Target" class="form-control" />
+                </label>
+                <span class="text-danger" asp-validation-for="@item.Target"></span>
+                <p>Leave blank for all pages of the selected type.</p>
+            </div>
+            <div class="pd-checkout">
+                <label class="d-block">Checkout mode
+                    <select asp-for="@item.Mode" class="form-control">
+                        <option value="">Store default</option><option value="live">Live</option><option value="test">Test</option>
+                    </select>
+                </label>
+            </div>
+            <div class="pd-buy">
+                <label class="d-block">Checkout frame
+                    <select asp-for="@item.Frame" class="form-control">
+                        <option value="modal">Modal</option><option value="slideout">Slide out</option>
+                        <option value="bottom">Bottom</option><option value="fullscreen">Full screen</option>
+                    </select>
+                </label>
+                <label class="d-block">Checkout size<input asp-for="@item.Size" class="form-control" /></label>
+                <label class="d-block">Deadline timer slug to apply on click<input asp-for="@item.Timer" class="form-control" /></label>
+                <p>Deadline timers need your shop's own Plandalf host in Store settings.</p>
+            </div>
+            <div class="pd-timer">
+                <label class="d-block">Deadline timer layout
+                    <select asp-for="@item.Layout" class="form-control">
+                        <option value="inline">Inline</option><option value="bar">Bar</option><option value="banner">Banner</option>
+                    </select>
+                </label>
+            </div>
+        </details>
+        <p class="pd-timer">Deadline timers need your shop's own Plandalf host in Store settings.</p>
+        <button class="btn btn-primary" name="command" value="add">Add element</button>
+    </form>
+</div></div>
